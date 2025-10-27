@@ -1,400 +1,253 @@
-<!-- Chosen Palette: Calm & Professional Blue -->
-<!-- Application Structure Plan: The application is designed as a single-page narrative. It starts with the 'Current Foundation' (the "what is") to establish the scale and components of the current EMS system. This flows into the 'Future Vision 2030', which is broken into the three core pillars (Ecosystem, Infrastructure, Finance) from the report, allowing users to understand each component of the transformation. It concludes with 'Anticipated Impact', showing the "why" or the benefits of this vision. This thematic, top-down structure was chosen to guide the user from the present to the future logically, making the complex transformation easy to understand. -->
-<!-- Visualization & Content Choices: 
-- Foundation Stats: Report Info (17+ years, 77 provinces, ~10k units, ~100k practitioners) -> Goal: Inform -> Viz/Presentation: Stat Cards (HTML/Tailwind) -> Interaction: None -> Justification: Provides a quick, high-impact overview of the current scale.
-- Operational Structure: Report Info (85 centers, 10k units, 100k practitioners) -> Goal: Compare -> Viz/Presentation: Bar Chart (Chart.js/Canvas) -> Interaction: Hover Tooltip -> Justification: A bar chart (using a log scale) effectively visualizes the vast difference in magnitude between the system's components.
-- Future Ecosystem: Report Info (Global partnerships, expert exchange, R&D) -> Goal: Inform (Composition) -> Viz/Presentation: Donut Chart (Chart.js/Canvas) -> Interaction: Hover Tooltip -> Justification: A donut chart clearly shows the interconnected components of the new service model.
-- Next-Gen Infrastructure: Report Info (AI, 5G/6G, Satellite vs. Current) -> Goal: Compare -> Viz/Presentation: Radar Chart (Chart.js/Canvas) -> Interaction: Hover Tooltip/Legend -> Justification: A radar chart is ideal for comparing multi-dimensional capabilities (current vs. future) across metrics like speed, coverage, and intelligence.
-- Financial Framework: Report Info (Investment priorities for tech, training, R&D) -> Goal: Compare (Ranking) -> Viz/Presentation: Horizontal Bar Chart (Chart.js/Canvas) -> Interaction: Hover Tooltip -> Justification: A horizontal bar chart clearly ranks the investment priorities, making it easy to see where resources will be focused.
-- Anticipated Impact: Report Info (Speed, Coverage, Outcomes) -> Goal: Inform -> Viz/Presentation: Thematic Icon Blocks (HTML/Tailwind) -> Interaction: None -> Justification: Simple, clear text blocks with icons effectively summarize the key benefits and end goals of the vision.
--->
-<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thailand's EMS Vision 2030</title>
+    <title>NIEMS Emergency Care Dashboard Hub</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="shortcut icon" href="favicon-32x32.png">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #F2F2F2;
+            background: linear-gradient(135deg, #F2F2F2 0%, #E5F4F7 100%);
+            min-height: 100vh;
         }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 400px;
+        
+        .card-hover {
+            transition: all 0.3s ease;
         }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
         }
-        .stat-card {
-            background-color: white;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
-        }
-        .tech-pillar {
-            background-color: #00509D;
-            color: white;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            text-align: center;
-            height: 100%;
+        
+        .icon-container {
+            background: linear-gradient(135deg, #00C6D7 0%, #0091A3 100%);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            margin: 0 auto 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover .icon-container {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #00509D 0%, #003875 100%);
+        }
+        
+        .pulse-bg {
+            animation: pulse-bg 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-bg {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #00509D 0%, #00449E 50%, #0091A3 100%);
+            background-size: 200% 200%;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
         }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800">
 
-    <div class="container mx-auto p-4 md:p-8">
-        
-        <header class="text-center mb-12">
-            <h1 class="text-4xl md:text-6xl font-extrabold text-[#00509D] mb-2">A Vision for World-Class Emergency Care: Thailand 2030</h1>
-            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Transforming Thailand's Emergency Medical Services (EMS) Ecosystem through Technology, Innovation, and Global Partnership.</p>
-        </header>
-
-        <section id="foundation" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-8 text-[#00509D]">Thailand's EMS: A Nationwide Shield</h2>
-            <p class="text-center max-w-4xl mx-auto mb-10 text-gray-700">For over 17 years, the National Institute for Emergency Medicine (NIEMS) has built a robust, nationwide framework. This extensive network forms the bedrock of our emergency response, serving every person on Thai soil, including citizens, tourists, and foreign workers.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-                <div class="stat-card">
-                    <p class="text-5xl font-black text-[#00C6D7]">17+</p>
-                    <p class="text-lg font-semibold text-gray-700 mt-2">Years of Operation</p>
-                </div>
-                <div class="stat-card">
-                    <p class="text-5xl font-black text-[#00C6D7]">77</p>
-                    <p class="text-lg font-semibold text-gray-700 mt-2">Provinces Covered</p>
-                </div>
-                <div class="stat-card">
-                    <p class="text-5xl font-black text-[#00C6D7]">~10K</p>
-                    <p class="text-lg font-semibold text-gray-700 mt-2">Certified Medical Units</p>
-                </div>
-                 <div class="stat-card">
-                    <p class="text-5xl font-black text-[#00C6D7]">~100K</p>
-                    <p class="text-lg font-semibold text-gray-700 mt-2">Certified Practitioners</p>
+    <!-- Hero Section -->
+    <div class="hero-gradient pulse-bg text-white py-16 md:py-24">
+        <div class="container mx-auto px-4 text-center">
+            <div class="floating mb-8">
+                <div class="w-24 h-24 md:w-32 md:h-32 lg:w-36 lg:h-36 mx-auto bg-white rounded-full p-3 shadow-xl">
+                    <img src="logo-200.png" alt="NIEMS Logo" class="w-full h-full object-contain">
                 </div>
             </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+                NIEMS Dashboard Hub
+            </h1>
+            <p class="text-xl md:text-2xl text-blue-100 max-w-3xl mx-auto mb-8">
+                ศูนย์รวมข้อมูลระบบการแพทย์ฉุกเฉิน เพื่อการดูแลสุขภาพที่มีประสิทธิภาพ
+            </p>
+            <div class="text-lg md:text-xl text-blue-200">
+                National Institute for Emergency Medicine
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-16">
+        
+        <!-- Navigation Cards Section -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#00509D] mb-4">
+                เลือกหน้าที่ต้องการเข้าถึง
+            </h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                เข้าถึงข้อมูลและแดชบอร์ดต่างๆ ของระบบการแพทย์ฉุกเฉิน
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             
-            <div class="stat-card mt-12">
-                 <h3 class="text-2xl font-bold text-center mb-6 text-[#00509D]">Operational Structure</h3>
-                 <p class="text-center max-w-3xl mx-auto mb-8 text-gray-700">A multi-tiered system ensures a coordinated response, from initial call to specialized medical care, managed through a network of command centers and operational units across the country.</p>
-                <div class="chart-container">
-                    <canvas id="structureChart"></canvas>
+            <!-- About Card -->
+            <a href="about.html" class="card-hover group">
+                <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 h-full">
+                    <div class="icon-container group-hover:shadow-lg">
+                        <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-[#00509D] mb-4 text-center">
+                        About Director
+                    </h3>
+                    <p class="text-gray-600 text-center mb-6 leading-relaxed">
+                        ข้อมูลประวัติและผลงานของ CPL. Aek Aotenoy ผู้อำนวยการกองเทคโนโลยีการแพทย์ฉุกเฉินดิจิทัล
+                    </p>
+                    <div class="flex items-center justify-center text-[#00C6D7] font-semibold group-hover:text-[#00509D] transition-colors">
+                        <span>ดูข้อมูลผู้บริหาร</span>
+                        <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Dashboard Card -->
+            <a href="dashboard.html" class="card-hover group">
+                <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 h-full">
+                    <div class="icon-container group-hover:shadow-lg">
+                        <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-[#00509D] mb-4 text-center">
+                        Vision 2030 Dashboard
+                    </h3>
+                    <p class="text-gray-600 text-center mb-6 leading-relaxed">
+                        แดशบอร์ดวิสัยทัศน์ 2030 สำหรับระบบการแพทย์ฉุกเฉินระดับโลก พร้อมข้อมูลสถิติและแผนพัฒนา
+                    </p>
+                    <div class="flex items-center justify-center text-[#00C6D7] font-semibold group-hover:text-[#00509D] transition-colors">
+                        <span>เข้าสู่แดชบอร์ด</span>
+                        <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+            <!-- EMS Overview Card -->
+            <a href="ems-overview.html" class="card-hover group">
+                <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 h-full">
+                    <div class="icon-container group-hover:shadow-lg">
+                        <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                            <path d="M12 8h2v2h-2zm0 3h2v2h-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-[#00509D] mb-4 text-center">
+                        EMS Overview
+                    </h3>
+                    <p class="text-gray-600 text-center mb-6 leading-relaxed">
+                        ภาพรวมระบบการแพทย์ฉุกเฉินและ NDEMS Platform จากการแจ้งเหตุสู่ระบบช่วยเหลือระดับชาติ
+                    </p>
+                    <div class="flex items-center justify-center text-[#00C6D7] font-semibold group-hover:text-[#00509D] transition-colors">
+                        <span>ดูภาพรวมระบบ</span>
+                        <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Additional Information Section -->
+        <div class="mt-20 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl p-8 md:p-12 shadow-lg border border-gray-100">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl md:text-3xl font-bold text-[#00509D] mb-4">
+                        เกี่ยวกับ NIEMS
+                    </h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-gray-700 leading-relaxed mb-6">
+                            สถาบันการแพทย์ฉุกเฉินแห่งชาติ (NIEMS) ได้พัฒนาระบบการแพทย์ฉุกเฉินของประเทศไทยมาอย่างต่อเนื่องกว่า 17 ปี 
+                            เพื่อให้บริการครอบคลุมทั้ง 77 จังหวัด
+                        </p>
+                        <ul class="space-y-3 text-gray-700">
+                            <li class="flex items-center">
+                                <svg class="w-5 h-5 text-[#00C6D7] mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                หน่วยแพทย์ที่ได้รับการรับรองกว่า 10,000 หน่วย
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-5 h-5 text-[#00C6D7] mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                ผู้ประกอบวิชาชีพที่ได้รับการรับรองกว่า 100,000 คน
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-5 h-5 text-[#00C6D7] mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                ระบบรองรับประชาชน นักท่องเที่ยว และแรงงานต่างชาติ
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gradient-to-br from-[#00509D] to-[#00449E] text-white p-6 rounded-xl">
+                                <div class="text-3xl font-bold">17+</div>
+                                <div class="text-sm text-blue-200">ปีของการดำเนินงาน</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-[#00C6D7] to-[#0091A3] text-white p-6 rounded-xl">
+                                <div class="text-3xl font-bold">77</div>
+                                <div class="text-sm text-blue-100">จังหวัดที่ครอบคลุม</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
-        
-        <section id="vision" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#00509D]">Vision 2030: Forging the Future of Response</h2>
-            <p class="text-center max-w-4xl mx-auto mb-10 text-gray-700">To elevate our established system to a global leadership position by 2030, we envision a future built on three core pillars: a technologically advanced service ecosystem, world-class digital infrastructure, and a sustainable financial framework.</p>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                <div class="stat-card lg:col-span-1 flex flex-col">
-                    <h3 class="text-2xl font-bold text-center mb-4 text-[#00509D]">1. The Future Service Ecosystem</h3>
-                    <p class="text-center text-gray-700 mb-6 flex-grow">Our goal is to create a dynamic service model driven by innovation and global collaboration. This involves integrating cutting-edge knowledge and best practices to enhance every facet of emergency care, from public access to post-incident analysis.</p>
-                     <div class="chart-container h-64 md:h-72">
-                        <canvas id="ecosystemDonut"></canvas>
-                    </div>
-                </div>
-
-                <div class="stat-card lg:col-span-2">
-                    <h3 class="text-2xl font-bold text-center mb-4 text-[#00509D]">2. Next-Generation Infrastructure</h3>
-                    <p class="text-center text-gray-700 mb-6">A modern, secure, and intelligent infrastructure is the backbone of our vision. By leveraging technologies like AI, 5G/6G, and satellite communications, we will create a seamless, real-time data flow that empowers faster, more accurate decision-making for our teams and better outcomes for patients.</p>
-                    <div class="chart-container">
-                        <canvas id="techRadarChart"></canvas>
-                    </div>
-                </div>
-
-            </div>
-             <div class="stat-card mt-8">
-                    <h3 class="text-2xl font-bold text-center mb-4 text-[#00509D]">3. Sustainable Financial Framework</h3>
-                    <p class="text-center max-w-4xl mx-auto text-gray-700 mb-6">Strategic and sufficient investment is critical to realizing this transformation. A robust budget will fuel the technological upgrades, human resource development, and innovation required to build and sustain a world-leading, comprehensive emergency medical system for all.</p>
-                    <div class="chart-container">
-                        <canvas id="budgetChart"></canvas>
-                    </div>
-                </div>
-        </section>
-
-        <section id="impact">
-             <h2 class="text-3xl font-bold text-center mb-8 text-[#00509D]">The Anticipated Impact by 2030</h2>
-             <p class="text-center max-w-4xl mx-auto mb-10 text-gray-700">This strategic evolution will not only enhance operational efficiency but will fundamentally improve health outcomes, solidify Thailand's position as a leader in regional healthcare, and contribute positively to the nation's social and economic stability.</p>
-             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="tech-pillar">
-                    <span class="text-4xl mb-4">⚡️</span>
-                    <h4 class="text-xl font-bold mb-2">Enhanced Speed & Efficiency</h4>
-                    <p>AI-driven dispatch and real-time data analysis will dramatically reduce response times and optimize resource allocation.</p>
-                </div>
-                <div class="tech-pillar">
-                    <span class="text-4xl mb-4">🌍</span>
-                    <h4 class="text-xl font-bold mb-2">Comprehensive Coverage</h4>
-                    <p>Next-gen satellite and 5G/6G connectivity ensures reliable communication and service delivery, even in the most remote areas.</p>
-                </div>
-                 <div class="tech-pillar">
-                    <span class="text-4xl mb-4">📈</span>
-                    <h4 class="text-xl font-bold mb-2">Improved Patient Outcomes</h4>
-                    <p>Faster access to care, data-informed pre-hospital treatment, and seamless hospital integration will lead to higher survival rates.</p>
-                </div>
-             </div>
-        </section>
-
-        <footer class="text-center mt-16 py-6 border-t border-gray-300">
-            <p class="text-gray-600">A "Vision 2030" initiative by the National Institute for Emergency Medicine (NIEMS), Thailand.</p>
-        </footer>
+        </div>
 
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            
-            const brilliantBlues = {
-                darkBlue: '#00509D',
-                cyan: '#00C6D7',
-                lightGray: '#F2F2F2',
-                teal: '#4ECDC4',
-                red: '#FF6B6B'
-            };
+    <!-- Footer -->
+    <footer class="bg-[#00509D] text-white py-12 mt-20">
+        <div class="container mx-auto px-4 text-center">
+            <div class="mb-6">
+                <div class="w-16 h-16 mx-auto bg-white rounded-full p-3 mb-4 shadow-lg">
+                    <img src="logo-200.png" alt="NIEMS Logo" class="w-full h-full object-contain">
+                </div>
+                <h4 class="text-xl font-semibold mb-2">National Institute for Emergency Medicine</h4>
+                <p class="text-blue-200">สถาบันการแพทย์ฉุกเฉินแห่งชาติ</p>
+            </div>
+            <div class="border-t border-blue-800 pt-6">
+                <p class="text-blue-200">
+                    © 2024 NIEMS. All rights reserved. | Developing Thailand's Emergency Medical Services for Global Standards
+                </p>
+            </div>
+        </div>
+    </footer>
 
-            const wrapLabel = (str, maxWidth) => {
-                if (!str) return '';
-                if (str.length <= maxWidth) {
-                    return str;
-                }
-                const words = str.split(' ');
-                let lines = [];
-                let currentLine = words[0];
-
-                for (let i = 1; i < words.length; i++) {
-                    if (currentLine.length + words[i].length + 1 < maxWidth) {
-                        currentLine += ' ' + words[i];
-                    } else {
-                        lines.push(currentLine);
-                        currentLine = words[i];
-                    }
-                }
-                lines.push(currentLine);
-                return lines;
-            };
-            
-            const tooltipTitleCallback = {
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            title: function(tooltipItems) {
-                                const item = tooltipItems[0];
-                                if (!item || !item.chart.data.labels) return '';
-                                let label = item.chart.data.labels[item.dataIndex];
-                                if (Array.isArray(label)) {
-                                  return label.join(' ');
-                                } else {
-                                  return label;
-                                }
-                            }
-                        }
-                    },
-                    legend: {
-                        labels: {
-                            font: {
-                                size: 14
-                            }
-                        }
-                    }
-                }
-            };
-
-            const structureCtx = document.getElementById('structureChart')?.getContext('2d');
-            if(structureCtx) {
-                new Chart(structureCtx, {
-                    type: 'bar',
-                    data: {
-                        labels: ['Command Centers', 'Medical Units', 'Practitioners'],
-                        datasets: [{
-                            label: 'Total Number',
-                            data: [85, 10000, 100000],
-                            backgroundColor: [brilliantBlues.darkBlue, brilliantBlues.cyan, brilliantBlues.teal],
-                            borderColor: [brilliantBlues.darkBlue, brilliantBlues.cyan, brilliantBlues.teal],
-                            borderWidth: 1
-                        }]
-                    },
-                    options: {
-                        ...tooltipTitleCallback,
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                type: 'logarithmic',
-                                ticks: {
-                                    font: { size: 12 }
-                                }
-                            },
-                            x: {
-                                ticks: {
-                                     font: { size: 14 }
-                                }
-                            }
-                        },
-                         plugins: {
-                            ...tooltipTitleCallback.plugins,
-                            legend: {
-                                display: false
-                            }
-                        }
-                    }
-                });
-            }
-
-            const ecosystemCtx = document.getElementById('ecosystemDonut')?.getContext('2d');
-            if(ecosystemCtx) {
-                new Chart(ecosystemCtx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Global Partnerships', 'Expert Exchange & Training', 'Tech & Innovation R&D'],
-                        datasets: [{
-                            data: [40, 35, 25],
-                            backgroundColor: [brilliantBlues.darkBlue, brilliantBlues.cyan, brilliantBlues.red],
-                            hoverOffset: 4
-                        }]
-                    },
-                    options: {
-                        ...tooltipTitleCallback,
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            ...tooltipTitleCallback.plugins,
-                            legend: {
-                                position: 'bottom'
-                            }
-                        }
-                    }
-                });
-            }
-
-            const techRadarCtx = document.getElementById('techRadarChart')?.getContext('2d');
-            if(techRadarCtx) {
-                new Chart(techRadarCtx, {
-                    type: 'radar',
-                    data: {
-                        labels: ['Speed', 'Coverage', 'Intelligence (AI)', 'Reliability', 'Security'],
-                        datasets: [{
-                            label: 'Future Infrastructure Capability',
-                            data: [95, 98, 90, 97, 92],
-                            fill: true,
-                            backgroundColor: 'rgba(0, 198, 215, 0.2)',
-                            borderColor: brilliantBlues.cyan,
-                            pointBackgroundColor: brilliantBlues.cyan,
-                            pointBorderColor: '#fff',
-                            pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: brilliantBlues.cyan
-                        }, {
-                            label: 'Current Infrastructure Capability',
-                            data: [60, 75, 20, 70, 65],
-                            fill: true,
-                            backgroundColor: 'rgba(255, 107, 107, 0.2)',
-                            borderColor: brilliantBlues.red,
-                            pointBackgroundColor: brilliantBlues.red,
-                            pointBorderColor: '#fff',
-                            pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: brilliantBlues.red
-                        }]
-                    },
-                    options: {
-                        ...tooltipTitleCallback,
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            r: {
-                                angleLines: {
-                                    display: false
-                                },
-                                suggestedMin: 0,
-                                suggestedMax: 100,
-                                pointLabels: {
-                                    font: {
-                                        size: 14
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-            
-            const budgetCtx = document.getElementById('budgetChart')?.getContext('2d');
-            if(budgetCtx) {
-                const rawLabels = [
-                    'Technology & Infrastructure Upgrade', 
-                    'Human Resource Development & Training', 
-                    'Research & Development (R&D)', 
-                    'Sustainable Operational Expansion',
-                    'Public Awareness & Education'
-                ];
-                const wrappedLabels = rawLabels.map(label => wrapLabel(label, 25));
-
-                new Chart(budgetCtx, {
-                    type: 'bar',
-                    data: {
-                        labels: wrappedLabels,
-                        datasets: [{
-                            label: 'Relative Investment Priority',
-                            data: [45, 25, 15, 10, 5],
-                            backgroundColor: [
-                                brilliantBlues.darkBlue, 
-                                brilliantBlues.cyan,
-                                brilliantBlues.teal,
-                                brilliantBlues.red,
-                                '#FDBA74'
-                            ],
-                            borderWidth: 0,
-                            borderRadius: 5
-                        }]
-                    },
-                    options: {
-                        ...tooltipTitleCallback,
-                        indexAxis: 'y',
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            x: {
-                                beginAtZero: true,
-                                title: { display: true, text: 'Priority Score' }
-                            },
-                             y: {
-                                ticks: {
-                                     font: { size: 14 }
-                                }
-                            }
-                        },
-                         plugins: {
-                            ...tooltipTitleCallback.plugins,
-                            legend: {
-                                display: false
-                            }
-                        }
-                    }
-                });
-            }
-        });
-    </script>
 </body>
 </html>
-
